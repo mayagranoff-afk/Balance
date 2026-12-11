@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Balance</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Balance">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F4F9F5">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#F4F9F5;--card:#fff;--ink:#0F2A1C;--muted:#5D7466;--line:#DCE9E0;--g:#1E6B45;--soft:#E4F1E8;--danger:#B4442F}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#app{max-width:480px;margin:0 auto;padding:14px 18px 32px;min-height:100vh}
+h1{font-size:27px;margin:10px 0 4px;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:18px;margin:0 0 8px;letter-spacing:-.01em}
+p{margin:0 0 10px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.center{text-align:center}
+button{font:inherit;color:inherit}
+.btn{appearance:none;border:0;background:var(--g);color:#fff;font-weight:600;padding:14px 18px;border-radius:14px;width:100%;cursor:pointer}
+.btn:active{opacity:.85}
+.btn.ghost{background:var(--soft);color:var(--g)}
+.btn.danger{background:#fff;color:var(--danger);border:1px solid #EBC9C1}
+.btn.sm{padding:10px 14px;font-size:15px;width:auto}
+.link{appearance:none;background:none;border:0;color:var(--g);font-weight:600;padding:6px 0;cursor:pointer;font-size:15px}
+.link.danger{color:var(--danger)}
+.foot{position:sticky;bottom:0;display:flex;gap:10px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));margin-top:10px;background:linear-gradient(rgba(244,249,245,0),var(--bg) 35%)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.oct-wrap{width:min(86vw,350px);margin:4px auto 0}
+.oct-wrap.sm{width:min(58vw,220px)}
+.oct{width:100%;display:block;overflow:visible}
+.oct text{pointer-events:none;font-family:inherit}
+.wedge{cursor:pointer}
+/* header */
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px}
+.icon{appearance:none;border:0;background:var(--soft);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;color:var(--g)}
+.icon svg{width:20px;height:20px}
+.datenav{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin:10px 0 4px}
+.datenav button{appearance:none;border:0;background:none;width:44px;height:40px;font-size:24px;color:var(--g);cursor:pointer;border-radius:10px}
+.datenav button:disabled{opacity:.25}
+.datenav .d{text-align:center;font-weight:700;line-height:1.1}
+.datenav .d small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.banner{background:var(--g);color:#fff;border-radius:16px;padding:14px 16px;margin:10px 0;display:flex;gap:12px;align-items:center}
+.banner p{margin:0;font-size:14.5px;flex:1}
+.banner b{display:block;font-size:16px}
+.banner .btn{background:#fff;color:var(--g);width:auto;padding:9px 14px;font-size:14.5px}
+.tagline{text-align:center;color:var(--muted);font-size:13.5px;margin:6px 0 2px}
+/* rating */
+.tracks{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:10px -6px 0}
+.track{position:relative;height:250px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.inner{position:absolute;left:0;right:0;top:19px;bottom:19px}
+.rail,.rfill{position:absolute;left:50%;width:6px;margin-left:-3px;border-radius:3px}
+.rail{top:0;bottom:0;background:#E3EEE6}
+.rfill{bottom:0;background:var(--c);opacity:.45}
+.handle{position:absolute;left:50%;width:38px;height:38px;transform:translate(-50%,50%);background:var(--c);color:#fff;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:17px;box-shadow:0 3px 10px rgba(15,42,28,.25);transition:transform .12s}
+.track.drag .handle{transform:translate(-50%,50%) scale(1.14)}
+.tlabel{text-align:center;font-size:11px;line-height:1.15;color:var(--ink);font-weight:600;min-height:27px;margin-top:4px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:2px 2px 0}
+/* results */
+.rrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:0}
+.dot{width:12px;height:12px;border-radius:4px;flex:none}
+.rrow .nm{flex:1;font-weight:600}
+.rrow .sc{font-weight:700;min-width:22px;text-align:right}
+.delta{font-size:12.5px;font-weight:600;min-width:30px;text-align:right}
+.up{color:#2F8F5B}.down{color:var(--danger)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;background:var(--soft);color:var(--g);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
+/* goal editor */
+.stepper{display:flex;gap:4px;margin:4px 0 6px}
+.stepper i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.stepper i.on{background:var(--g)}
+.cathead{display:flex;align-items:center;gap:10px}
+.cathead .dot{width:16px;height:16px;border-radius:5px}
+details.tips{background:var(--soft);border-radius:14px;padding:10px 14px;margin:10px 0}
+details.tips summary{font-weight:600;color:var(--g);cursor:pointer}
+details.tips ul{margin:8px 0 4px;padding-left:18px;font-size:14px}
+details.tips li{margin:3px 0}
+.goal .gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
+.lab{display:block;font-size:13.5px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+textarea,input[type=text],input[type=date]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#FAFDFB;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+input[type=date]{min-height:46px;display:block}
+textarea{resize:vertical;min-height:80px}
+textarea:focus,input:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(30,107,69,.14)}
+.hrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.hrow .x{appearance:none;border:0;background:var(--soft);color:var(--muted);width:40px;height:44px;border-radius:12px;flex:none;font-size:20px;cursor:pointer}
+.err{color:var(--danger);font-weight:600;font-size:14.5px;margin:8px 0}
+/* habits */
+.group{margin-top:18px}
+.ghd{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:2px}
+.ghd .count{margin-left:auto;color:var(--muted);font-weight:600;font-size:14px}
+.habit{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.check{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;margin-top:1px;transition:background .15s}
+.check svg{width:15px;height:15px;opacity:0}
+.habit.done .check{background:var(--c)}
+.habit.done .check svg{opacity:1}
+.habit.done .ht{color:var(--muted)}
+.ht{flex:1;font-weight:600}
+.ht small{display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:2px}
+.empty{text-align:center;color:var(--muted);padding:20px}
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(15,42,28,.38);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.overlay.anim{animation:fade .2s}.overlay.anim .sheet{animation:up .26s ease-out}
+.sheet{background:var(--bg);width:100%;max-width:480px;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom))}
+.grab{width:40px;height:5px;border-radius:3px;background:#C9D8CE;margin:0 auto 10px}
+.gcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.gcard .gt{font-weight:700;margin-bottom:4px}
+.dl{font-size:13px;color:var(--muted);margin-bottom:6px}
+.dl.late{color:var(--danger);font-weight:600}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+/* settings */
+.srow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.srow:last-child{border-bottom:0}
+.srow .nm{flex:1;font-weight:600}
+.srow .chev{color:var(--muted);font-size:20px}
+.hist{width:100%;border-collapse:collapse;font-size:13px}
+.hist th,.hist td{padding:6px 2px;text-align:center;border-bottom:1px solid var(--line)}
+.hist th:first-child,.hist td:first-child{text-align:left}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+/* welcome */
+.steps{list-style:none;padding:0;margin:16px 0}
+.steps li{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.steps .n{flex:none;width:28px;height:28px;border-radius:9px;background:var(--soft);color:var(--g);font-weight:700;display:grid;place-items:center}
+/* progress */
+.monthnav{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin:10px 0 4px}
+.monthnav button{appearance:none;border:0;background:none;width:44px;height:40px;font-size:24px;color:var(--g);cursor:pointer}
+.monthnav button:disabled{opacity:.25}
+.monthnav b{font-size:17px}
+.arow{display:flex;align-items:center;gap:10px;padding:6px 0}
+.arow .nm{width:126px;font-weight:600;font-size:13.5px;flex:none;white-space:nowrap}
+.abar,.meter{flex:1;height:10px;border-radius:5px;background:#E3EEE6;overflow:hidden}
+.abar i,.meter i{display:block;height:100%;border-radius:5px}
+.arow .pc{width:40px;text-align:right;font-weight:700;font-size:14px}
+.insight{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.grid{display:grid;gap:2px}
+.cell{appearance:none;border:0;padding:0;height:17px;border-radius:3px;background:#E3EEE6;cursor:pointer}
+.cell.on{background:var(--c)}
+.cell.na{background:transparent;box-shadow:inset 0 0 0 1px #EBF1ED;cursor:default}
+.cell.today{box-shadow:0 0 0 1.5px var(--ink)}
+.dnum{font-size:10px;color:var(--muted);white-space:nowrap;height:13px;line-height:13px}
+.nd{height:7px;display:grid;place-items:center}
+.nd i{width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.ghd2{display:flex;align-items:center;gap:8px;font-weight:700;margin:16px 0 0;font-size:15px}
+.hname{font-size:13px;font-weight:600;margin:9px 0 4px;display:flex;gap:6px;align-items:baseline;justify-content:space-between}
+.hname .pc{color:var(--muted);font-weight:600;flex:none}
+.tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:#EEF2EF;color:var(--muted);margin-left:4px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chip{appearance:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 10px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;cursor:pointer}
+.chip.on{border-color:var(--ink);background:var(--soft)}
+.chip .dot{width:10px;height:10px;border-radius:3px}
+.chart{width:100%;display:block;overflow:visible}
+.chart text{font-family:inherit}
+.tipline{font-size:14px;font-weight:600;min-height:20px;margin-top:4px}
+.gp{padding:12px 0;border-bottom:1px solid var(--line)}
+.gp:last-child{border-bottom:0}
+.gpt{display:flex;gap:8px;font-weight:600;margin-bottom:8px;line-height:1.3}
+.gpt .dot{margin-top:4px}
+.gp .small{margin-top:6px}
+.res{font-weight:700;font-size:13px;flex:none}
+.res.a{color:#2F8F5B}.res.m{color:var(--danger)}
+.note{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 0;cursor:pointer}
+.note:last-child{border-bottom:0}
+.note b{display:block;font-size:13.5px}
+.note span{color:var(--muted);font-size:14.5px;white-space:pre-wrap}
+.hbtns{display:flex;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json,text/plain" hidden>
+<script>
+"use strict";
+/* ---------- Categories ---------- */
+const CATS = [
+  {id:'career',   name:'Career',           short:'Career',          color:'#1E6B45', hint:'Work, skills, promotions, job search.',
+   goal:'e.g. Apply to 10 marketing roles by March 31', habit:'e.g. Spend 30 min on applications'},
+  {id:'finances', name:'Finances',         short:'Finances',        color:'#3A9D5D', hint:'Saving, budgeting, debt, investing.',
+   goal:'e.g. Save $1,500 for an emergency fund by June 1', habit:'e.g. Log every purchase in my budget'},
+  {id:'health',   name:'Health',           short:'Health',          color:'#6DB84F', hint:'Think sleep, diet, and water intake.',
+   goal:'e.g. Sleep 7.5+ hours, 6 nights a week, for 8 weeks', habit:'e.g. Drink 8 glasses of water'},
+  {id:'family',   name:'Family & Friends', short:'Family &\nFriends', color:'#93AE2E', hint:'Time, connection, showing up for people.',
+   goal:'e.g. Have a real catch-up with someone I love every week through May', habit:'e.g. Text one person I care about'},
+  {id:'growth',   name:'Self-Development', short:'Self-\nDev',      color:'#2A9D8F', hint:'Learning, reading, mindset, habits of mind.',
+   goal:'e.g. Read 6 books by June 30', habit:'e.g. Read 20 pages'},
+  {id:'passions', name:'Passions',         short:'Passions',        color:'#4FB08A', hint:'Hobbies and creative work you love.',
+   goal:'e.g. Finish and share 4 songs by April 30', habit:'e.g. Practice guitar for 20 min'},
+  {id:'athletic', name:'Athletic',         short:'Athletic',        color:'#0D5A49', hint:'Training, sport, strength, endurance.',
+   goal:'e.g. Run a 5K in under 25 minutes by May 15', habit:'e.g. Stretch for 10 min'}
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const KEY = 'balance-data-v1';
+const RERATE_DAYS = 30;
+
+/* ---------- Helpers ---------- */
+const $app = document.getElementById('app');
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const z = n => String(n).padStart(2, '0');
+const dkey = (d = new Date()) => d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const daysBetween = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
+const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return dkey(d); };
+const fmt = (k, o = {month:'short', day:'numeric'}) => parseKey(k).toLocaleDateString(undefined, o);
+const fmtLong = k => fmt(k, {weekday:'long', month:'long', day:'numeric'});
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let toastT;
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+/* ---------- State ---------- */
+function fresh(){ return {v:1, setupDone:false, ratings:{}, ratingHistory:[], lastRated:null, focus:[], goals:[], log:{}, lastBackup:null, archive:[], notes:{}, start:null}; }
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v ? s : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Could not save. Storage may be full.'); } }
+let S = load() || fresh();
+function migrate(){
+  S.archive = S.archive || []; S.notes = S.notes || {};
+  if (!S.start){ const ks = Object.keys(S.log).sort(); S.start = ks[0] || S.lastRated || dkey(); }
+  S.goals.forEach(g => { g.created = g.created || S.start; g.retired = g.retired || []; g.habits.forEach(h => { h.created = h.created || g.created; }); });
+}
+migrate();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+const UI = {view: S.setupDone ? 'home' : 'welcome', date: dkey(), month: dkey().slice(0, 7), trend: null, tip: '', draft: null, prev: null, queue: [], qi: 0,
+            mode: 'setup', edit: null, drafts: {}, sheet: null, err: ''};
+
+const isFocus = c => S.focus.includes(c);
+const need = c => isFocus(c) ? 3 : 1;
+const maxHabits = c => isFocus(c) ? 3 : 1;
+const goalsOf = c => S.goals.filter(g => g.cat === c);
+const habitsOf = c => goalsOf(c).flatMap(g => g.habits.map(h => ({...h, goal: g})));
+const allHabits = () => S.goals.flatMap(g => g.habits);
+const doneSet = d => new Set(S.log[d] || []);
+function catProgress(d, c){ const hs = habitsOf(c); if (!hs.length) return 0; const s = doneSet(d); return hs.filter(h => s.has(h.id)).length / hs.length; }
+/* history: every habit that ever existed, with the days it was active */
+function endHabit(h){ const t = dkey(); return {...h, ended: (S.log[t] || []).includes(h.id) ? t : addDays(t, -1)}; }
+function historyHabits(){
+  const out = [];
+  const add = (g, h, status) => out.push({id: h.id, text: h.text, cat: g.cat, goal: g, created: h.created || g.created || S.start, ended: h.ended || null, status});
+  S.goals.forEach(g => { g.habits.forEach(h => add(g, h, 'active')); (g.retired || []).forEach(h => add(g, h, 'retired')); });
+  S.archive.forEach(g => { g.habits.forEach(h => add(g, h, g.result)); (g.retired || []).forEach(h => add(g, h, 'retired')); });
+  return out;
+}
+const activeOn = (h, d) => d >= h.created && d <= dkey() && (!h.ended || d <= h.ended);
+function rate(habs, from, to){
+  let a = 0, d = 0;
+  for (let k = from; k <= to; k = addDays(k, 1)){
+    const s = S.log[k] || [];
+    for (const h of habs) if (activeOn(h, k)){ a++; if (s.includes(h.id)) d++; }
+  }
+  return {a, d, p: a ? d / a : 0};
+}
+function goalRate(g){
+  const hs = historyHabits().filter(h => h.goal.id === g.id);
+  return rate(hs, g.created || S.start, g.ended && g.ended < dkey() ? g.ended : dkey());
+}
+function archiveGoal(g, result){
+  S.archive.push({...g, habits: g.habits.map(endHabit), result, ended: dkey()});
+  S.goals = S.goals.filter(x => x.id !== g.id);
+}
+function toggleLog(d, id){
+  const arr = S.log[d] || [], i = arr.indexOf(id);
+  if (i >= 0) arr.splice(i, 1); else arr.push(id);
+  if (arr.length) S.log[d] = arr; else delete S.log[d];
+  save();
+}
+function computeFocus(r){
+  const vals = CATS.map(c => r[c.id]).sort((a, b) => a - b);
+  const cut = vals[2];
+  return CATS.filter(c => r[c.id] <= cut).map(c => c.id);   // ties at 3rd place are all included
+}
+const orderedCats = () => [...CATS.filter(c => isFocus(c.id)).sort((a, b) => (S.ratings[a.id] || 0) - (S.ratings[b.id] || 0)),
+                            ...CATS.filter(c => !isFocus(c.id))];
+
+/* ---------- Octagon ---------- */
+let svgN = 0;
+function polar(r, a){ const t = a * Math.PI / 180; return [+(r * Math.sin(t)).toFixed(2), +(-r * Math.cos(t)).toFixed(2)]; }
+function sector(r0, r1, a0, a1){
+  const [x1,y1] = polar(r1,a0), [x2,y2] = polar(r1,a1), [x3,y3] = polar(r0,a1), [x4,y4] = polar(r0,a0);
+  return `M${x1} ${y1}A${r1} ${r1} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r0} ${r0} 0 0 0 ${x4} ${y4}Z`;
+}
+function octagon({fill = {}, focus = [], hub = '', interactive = false, labels = true}){
+  const id = 'oc' + (++svgN), R = 100, H = 27, IN = 92.4, step = 360 / 7;
+  const pts = [...Array(8)].map((_, k) => polar(R, 22.5 + 45 * k).join(',')).join(' ');
+  let wedges = '', lines = '', txt = '';
+  CATS.forEach((c, i) => {
+    const a0 = (i - .5) * step, a1 = (i + .5) * step;
+    const p = clamp(fill[c.id] || 0, 0, 1);
+    const r1 = p >= 0.999 ? R + 3 : H + (IN - H) * p;
+    wedges += `<g class="wedge"${interactive ? ` data-act="sheet" data-cat="${c.id}"` : ''}>
+      <path d="${sector(H, R + 3, a0, a1)}" fill="${c.color}" fill-opacity=".12"/>
+      ${p > 0 ? `<path d="${sector(H, r1, a0, a1)}" fill="${c.color}"/>` : ''}</g>`;
+    const [lx0, ly0] = polar(H, a0), [lx1, ly1] = polar(R + 3, a0);
+    lines += `<line x1="${lx0}" y1="${ly0}" x2="${lx1}" y2="${ly1}" stroke="#fff" stroke-width="1.6"/>`;
+    if (labels){
+      const [x, y] = polar(65, i * step);
+      const parts = c.short.split('\n');
+      if (focus.includes(c.id)) parts[0] = '★ ' + parts[0];
+      const y0 = y - (parts.length - 1) * 4.3 + 2.6;
+      txt += `<text x="${x}" y="${y0}" text-anchor="middle" font-size="7.6" font-weight="700" fill="#0F2A1C" stroke="#fff" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">${
+        parts.map((p, j) => `<tspan x="${x}" ${j ? 'dy="8.6"' : ''}>${esc(p)}</tspan>`).join('')}</text>`;
+    }
+  });
+  return `<svg class="oct" viewBox="-106 -106 212 212" role="img" aria-label="Balance octagon">
+    <defs><clipPath id="${id}"><polygon points="${pts}"/></clipPath></defs>
+    <g clip-path="url(#${id})">${wedges}${lines}</g>
+    <polygon points="${pts}" fill="none" stroke="#1E6B45" stroke-width="2.6" stroke-linejoin="round"/>
+    ${txt}
+    <circle r="${H}" fill="#fff" stroke="#DCE9E0" stroke-width="1.2"/>${hub}</svg>`;
+}
+function ringHub(p, label){
+  const r = 21.5, L = 2 * Math.PI * r;
+  return `<circle r="${r}" fill="none" stroke="#E3EEE6" stroke-width="4"/>
+    <circle r="${r}" fill="none" stroke="#1E6B45" stroke-width="4" stroke-linecap="round"
+      stroke-dasharray="${(L * p).toFixed(2)} ${L.toFixed(2)}" transform="rotate(-90)"/>
+    <text y="2" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F2A1C">${Math.round(p * 100)}%</text>
+    <text y="10.5" text-anchor="middle" font-size="5.6" font-weight="600" fill="#5D7466">${label}</text>`;
+}
+function avgHub(r){
+  const v = CATS.reduce((s, c) => s + (r[c.id] || 0), 0) / 7;
+  return `<text y="2" text-anchor="middle" font-size="12" font-weight="800" fill="#0F2A1C">${v.toFixed(1)}</text>
+    <text y="10.5" text-anchor="middle" font-size="5.6" font-weight="600" fill="#5D7466">AVERAGE</text>`;
+}
+const ratingFill = r => Object.fromEntries(CATS.map(c => [c.id, (r[c.id] || 0) / 10]));
+const logoSvg = () => octagon({fill: Object.fromEntries(CATS.map(c => [c.id, 1])), labels: false});
+
+/* ---------- Views ---------- */
+function vWelcome(){
+  return `<div class="oct-wrap sm" style="margin-top:20px">${logoSvg()}</div>
+  <h1 class="center">Balance</h1>
+  <p class="sub center">A wheel only rolls when its sides are even. Build every part of your life, not just one.</p>
+  <div class="card"><ul class="steps">
+    <li><span class="n">1</span><div><b>Rate 7 areas of your life</b><br><span class="muted small">Drag each square from 1 to 10.</span></div></li>
+    <li><span class="n">2</span><div><b>Set SMART goals</b><br><span class="muted small">Your 3 lowest areas get 3 goals each. The rest get 1.</span></div></li>
+    <li><span class="n">3</span><div><b>Check off daily habits</b><br><span class="muted small">Watch your octagon fill up every day.</span></div></li>
+  </ul></div>
+  <button class="btn" data-act="start">Get started</button>
+  <p class="center" style="margin-top:12px"><button class="link" data-act="import">Restore from a backup</button></p>`;
+}
+
+const pos = v => (v - 1) / 9 * 100;
+function vRate(){
+  const r = UI.draft;
+  return `<h1>${UI.mode === 'rerate' ? 'Monthly check-in' : 'How do you feel about each area?'}</h1>
+  <p class="sub">Drag each square up or down. 1 = struggling, 10 = thriving.</p>
+  <div class="oct-wrap sm" id="ratePreview">${octagon({fill: ratingFill(r), hub: avgHub(r)})}</div>
+  <div class="tracks">${CATS.map(c => `<div>
+    <div class="track" data-track="${c.id}" style="--c:${c.color}"><div class="inner">
+      <div class="rail"></div><div class="rfill" style="height:${pos(r[c.id])}%"></div>
+      <div class="handle" style="bottom:${pos(r[c.id])}%">${r[c.id]}</div></div></div>
+    <div class="tlabel">${esc(c.short).replace('\n', '<br>')}</div></div>`).join('')}</div>
+  <div class="foot">${UI.mode === 'rerate' ? '<button class="btn ghost" data-act="cancelRerate">Cancel</button>' : ''}
+    <button class="btn" data-act="rated">Continue</button></div>`;
+}
+function bindTracks(){
+  document.querySelectorAll('.track').forEach(t => {
+    const inner = t.querySelector('.inner'), cat = t.dataset.track;
+    const set = e => {
+      const rc = inner.getBoundingClientRect();
+      const v = clamp(Math.round(1 + (1 - (e.clientY - rc.top) / rc.height) * 9), 1, 10);
+      if (v === UI.draft[cat]) return;
+      UI.draft[cat] = v;
+      const h = t.querySelector('.handle'); h.style.bottom = pos(v) + '%'; h.textContent = v;
+      t.querySelector('.rfill').style.height = pos(v) + '%';
+      document.getElementById('ratePreview').innerHTML = octagon({fill: ratingFill(UI.draft), hub: avgHub(UI.draft)});
+    };
+    t.addEventListener('pointerdown', e => { e.preventDefault(); t.setPointerCapture(e.pointerId); t.classList.add('drag'); set(e); });
+    t.addEventListener('pointermove', e => { if (t.hasPointerCapture(e.pointerId)) set(e); });
+    const end = () => t.classList.remove('drag');
+    t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
+  });
+}
+
+function vResults(){
+  const r = UI.draft, f = computeFocus(r), prev = UI.mode === 'rerate' ? UI.prev : null;
+  const rows = [...CATS].sort((a, b) => r[a.id] - r[b.id]).map(c => {
+    const d = prev && prev[c.id] != null ? r[c.id] - prev[c.id] : null;
+    return `<div class="rrow"><span class="dot" style="background:${c.color}"></span>
+      <span class="nm">${esc(c.name)}${f.includes(c.id) ? '<span class="pill">Focus</span>' : ''}</span>
+      ${d !== null ? `<span class="delta ${d > 0 ? 'up' : d < 0 ? 'down' : 'muted'}">${d > 0 ? '▲' + d : d < 0 ? '▼' + (-d) : '–'}</span>` : ''}
+      <span class="sc">${r[c.id]}</span></div>`;
+  }).join('');
+  return `<h1>Your wheel</h1>
+  <p class="sub">The flat sides are where your wheel needs work.</p>
+  <div class="oct-wrap sm">${octagon({fill: ratingFill(r), focus: f, hub: avgHub(r)})}</div>
+  <div class="card"><h2>Your focus areas: ${f.map(id => esc(CAT[id].name)).join(', ')}</h2>
+    <p class="muted small" style="margin:0">${f.length > 3 ? `There was a tie, so you have ${f.length} focus areas. ` : ''}Each focus area gets <b>3 SMART goals</b> with 1–3 daily habits each. ${f.length < 7 ? `The other ${7 - f.length} areas get <b>1 SMART goal</b> and 1 daily habit each.` : ''}</p></div>
+  <div class="card" style="padding:6px 16px">${rows}</div>
+  <div class="foot"><button class="btn ghost" data-act="backToRate">Back</button>
+    <button class="btn" data-act="toGoals">${UI.mode === 'rerate' ? 'Continue' : 'Set my goals'}</button></div>
+  ${UI.mode === 'rerate' ? '<p class="center"><button class="link" data-act="reviewAll">Review all my goals instead</button></p>' : ''}`;
+}
+
+function blankGoal(cat){ return {id: uid(), cat, text: '', deadline: '', habits: [{id: uid(), text: ''}]}; }
+function openEditor(cat){
+  let goals = UI.drafts[cat] || JSON.parse(JSON.stringify(goalsOf(cat)));
+  while (goals.length < need(cat)) goals.push(blankGoal(cat));
+  goals.forEach(g => { if (!g.habits.length) g.habits.push({id: uid(), text: ''}); });
+  UI.edit = {cat, goals}; UI.err = '';
+}
+function vEditor(){
+  const e = UI.edit, c = CAT[e.cat], foc = isFocus(e.cat), n = need(e.cat), mh = maxHabits(e.cat);
+  const inFlow = UI.mode !== 'edit', last = UI.qi === UI.queue.length - 1;
+  const extra = e.goals.length - n;
+  return `${inFlow ? `<div class="stepper">${UI.queue.map((_, i) => `<i class="${i <= UI.qi ? 'on' : ''}"></i>`).join('')}</div>
+     <p class="muted small" style="margin:0">Area ${UI.qi + 1} of ${UI.queue.length}</p>` : ''}
+  <div class="cathead"><span class="dot" style="background:${c.color}"></span><h1>${esc(c.name)}</h1></div>
+  <p class="sub">${foc ? `<span class="pill" style="margin:0 4px 0 0">Focus</span> 3 SMART goals, each with 1–3 daily habits.` : '1 SMART goal and 1 daily habit.'} Rated ${S.ratings[e.cat] ?? '–'}/10.</p>
+  ${extra > 0 ? `<p class="err">This area now gets ${n} goal${n > 1 ? 's' : ''}. Remove ${extra} to continue.</p>` : ''}
+  <details class="tips"><summary>SMART goal tips</summary><ul>
+    <li><b>Specific:</b> say exactly what you'll do.</li>
+    <li><b>Measurable:</b> include a number you can track.</li>
+    <li><b>Achievable:</b> make it a stretch, but realistic.</li>
+    <li><b>Relevant:</b> it should actually move this area up.</li>
+    <li><b>Time-bound:</b> set a deadline below.</li></ul>
+    <p class="small muted" style="margin:6px 0 0">${esc(c.hint)}</p></details>
+  ${e.goals.map((g, gi) => `<div class="card goal">
+    <div class="gh"><span>Goal ${gi + 1}</span>${e.goals.length > n ? `<button class="link danger" data-act="rmGoal" data-g="${gi}">Remove</button>` : ''}</div>
+    <textarea rows="2" data-g="${gi}" data-f="text" placeholder="${esc(c.goal)}">${esc(g.text)}</textarea>
+    <label class="lab">Deadline</label>
+    <input type="date" data-g="${gi}" data-f="deadline" value="${esc(g.deadline)}">
+    <div class="lab">Daily habit${mh > 1 ? 's <span style="font-weight:400">(1–3)</span>' : ''}</div>
+    ${g.habits.map((h, hi) => `<div class="hrow">
+      <input type="text" data-g="${gi}" data-h="${hi}" data-f="habit" value="${esc(h.text)}" placeholder="${esc(c.habit)}">
+      ${g.habits.length > 1 ? `<button class="x" data-act="rmHabit" data-g="${gi}" data-h="${hi}" aria-label="Remove habit">×</button>` : ''}</div>`).join('')}
+    ${g.habits.length < mh ? `<button class="link" data-act="addHabit" data-g="${gi}">+ Add a habit</button>` : ''}
+  </div>`).join('')}
+  ${UI.err ? `<p class="err">${esc(UI.err)}</p>` : ''}
+  <div class="foot">
+    <button class="btn ghost" data-act="edBack">${inFlow ? 'Back' : 'Cancel'}</button>
+    <button class="btn" data-act="edSave">${inFlow ? (last ? 'Finish' : 'Next') : 'Save'}</button></div>`;
+}
+function validateEditor(){
+  const e = UI.edit, n = need(e.cat), mh = maxHabits(e.cat);
+  if (e.goals.length > n) return `Remove ${e.goals.length - n} goal${e.goals.length - n > 1 ? 's' : ''} so this area has ${n}.`;
+  for (const [i, g] of e.goals.entries()){
+    g.text = g.text.trim();
+    g.habits = g.habits.map(h => ({...h, text: h.text.trim()}));
+    const filled = g.habits.filter(h => h.text);
+    if (!g.text) return `Write Goal ${i + 1}.`;
+    if (!g.deadline) return `Pick a deadline for Goal ${i + 1}.`;
+    if (!filled.length) return `Add at least one daily habit for Goal ${i + 1}.`;
+    if (filled.length > mh) return `Goal ${i + 1} can have at most ${mh} habit${mh > 1 ? 's' : ''}. Remove ${filled.length - mh}.`;
+  }
+  return '';
+}
+function commitEditor(){
+  const e = UI.edit, t = dkey(), logged = new Set(Object.values(S.log).flat()), old = goalsOf(e.cat);
+  const cleaned = e.goals.map(g => {
+    const prev = old.find(o => o.id === g.id);
+    const habits = g.habits.filter(h => h.text).map(h => ({...h, created: h.created || t}));
+    const retired = [...(g.retired || [])];
+    if (prev) prev.habits.forEach(ph => { if (!habits.some(h => h.id === ph.id) && logged.has(ph.id)) retired.push(endHabit(ph)); });
+    return {...g, created: g.created || t, habits, retired};
+  });
+  // goals removed in the editor keep their history (hidden from "Completed goals")
+  old.forEach(o => { if (!cleaned.some(g => g.id === o.id) && o.habits.some(h => logged.has(h.id)))
+    S.archive.push({...o, habits: o.habits.map(endHabit), result: 'removed', ended: t}); });
+  S.goals = S.goals.filter(g => g.cat !== e.cat).concat(cleaned);
+  delete UI.drafts[e.cat];
+  save();
+}
+
+function vHome(){
+  const d = UI.date, today = dkey(), isToday = d === today, s = doneSet(d);
+  const total = allHabits().length, done = allHabits().filter(h => s.has(h.id)).length;
+  const due = S.lastRated && daysBetween(S.lastRated, today) >= RERATE_DAYS;
+  const fill = Object.fromEntries(CATS.map(c => [c.id, catProgress(d, c.id)]));
+  const groups = orderedCats().map(c => {
+    const hs = habitsOf(c.id); if (!hs.length) return '';
+    const dn = hs.filter(h => s.has(h.id)).length;
+    return `<div class="group"><div class="ghd"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}
+      ${isFocus(c.id) ? '<span class="pill">Focus</span>' : ''}<span class="count">${dn}/${hs.length}</span></div>
+      ${hs.map(h => habitRow(h, c, s.has(h.id))).join('')}</div>`;
+  }).join('');
+  return `<div class="bar"><div class="brand">${logoSvg()}Balance</div>
+    <div class="hbtns"><button class="icon" data-act="progress" aria-label="Progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
+    <button class="icon" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div></div>
+  <div class="datenav"><button data-act="prevDay" aria-label="Previous day">‹</button>
+    <div class="d">${isToday ? 'Today' : fmt(d, {weekday:'long'})}<small>${fmt(d, {month:'long', day:'numeric', year:'numeric'})}</small></div>
+    <button data-act="nextDay" aria-label="Next day" ${isToday ? 'disabled' : ''}>›</button></div>
+  ${due ? `<div class="banner"><p><b>Monthly check-in</b>It's been ${daysBetween(S.lastRated, today)} days. Re-rate your wheel.</p><button class="btn" data-act="rerate">Start</button></div>` : ''}
+  <div class="oct-wrap">${octagon({fill, focus: S.focus, interactive: true, hub: ringHub(total ? done / total : 0, isToday ? 'TODAY' : 'DONE')})}</div>
+  <p class="tagline">${done} of ${total} habits done · tap a slice for details</p>
+  ${groups || '<p class="empty">No habits yet. Add goals in Settings.</p>'}
+  <div class="card" style="margin-top:20px"><label class="lab" for="dayNote" style="margin-top:0">Note for ${isToday ? 'today' : fmt(d, {weekday:'long', month:'short', day:'numeric'})} <span style="font-weight:400">(optional)</span></label>
+    <textarea id="dayNote" placeholder="How did today go? Anything worth remembering?">${esc(S.notes[d] || '')}</textarea></div>
+  ${UI.sheet ? vSheet() : ''}`;
+}
+function habitRow(h, c, done){
+  return `<button class="habit ${done ? 'done' : ''}" style="--c:${c.color}" data-act="toggle" data-h="${h.id}">
+    <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <span class="ht">${esc(h.text)}${h.goal.text ? `<small>${esc(h.goal.text)}</small>` : ''}</span></button>`;
+}
+function deadlineText(k){
+  const n = daysBetween(dkey(), k);
+  if (n < 0) return `<div class="dl late">Deadline passed ${fmt(k)}. Time to update this goal.</div>`;
+  if (n === 0) return `<div class="dl late">Due today</div>`;
+  return `<div class="dl">Due ${fmt(k, {month:'short', day:'numeric', year:'numeric'})} · ${n} day${n > 1 ? 's' : ''} left</div>`;
+}
+function vSheet(){
+  const c = CAT[UI.sheet], s = doneSet(UI.date), gs = goalsOf(c.id);
+  const an = UI.anim; UI.anim = false;
+  return `<div class="overlay${an ? ' anim' : ''}" data-act="closeSheet"><div class="sheet" data-stop="1">
+    <div class="grab"></div>
+    <div class="cathead"><span class="dot" style="background:${c.color}"></span><h1 style="margin:4px 0">${esc(c.name)}</h1></div>
+    <p class="sub">${isFocus(c.id) ? '<span class="pill" style="margin:0 4px 0 0">Focus</span>' : ''}Rated ${S.ratings[c.id] ?? '–'}/10 · ${Math.round(catProgress(UI.date, c.id) * 100)}% done ${UI.date === dkey() ? 'today' : 'on ' + fmt(UI.date)}</p>
+    ${gs.map(g => `<div class="gcard"><div class="gt">${esc(g.text)}</div>${deadlineText(g.deadline)}
+      <div style="display:flex;gap:16px;margin:-4px 0 2px"><button class="link" data-act="goalResult" data-goal="${g.id}" data-r="achieved">✓ Achieved</button><button class="link" style="color:var(--muted)" data-act="goalResult" data-goal="${g.id}" data-r="missed">Missed</button></div>
+      ${g.habits.map(h => habitRow({...h, goal: {text: ''}}, c, s.has(h.id))).join('')}</div>`).join('') || '<p class="empty">No goals yet.</p>'}
+    <div class="btnrow"><button class="btn ghost" data-act="editCat" data-cat="${c.id}">Edit goals</button>
+      <button class="btn" data-act="closeSheet">Done</button></div></div></div>`;
+}
+
+function monthAdd(m, n){ const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + n, 1); return d.getFullYear() + '-' + z(d.getMonth() + 1); }
+function vProgress(){
+  const today = dkey(), [y, m] = UI.month.split('-').map(Number), n = new Date(y, m, 0).getDate();
+  const ms = UI.month + '-01', me = UI.month + '-' + z(n), to = me < today ? me : today;
+  const isCur = UI.month === today.slice(0, 7), minMonth = (S.start || today).slice(0, 7);
+  const days = [...Array(n)].map((_, i) => UI.month + '-' + z(i + 1));
+  const hist = historyHabits().filter(h => h.created <= me && (!h.ended || h.ended >= ms) && h.created <= to);
+  const area = Object.fromEntries(CATS.map(c => [c.id, rate(hist.filter(h => h.cat === c.id), ms, to)]));
+  const all = rate(hist, ms, to);
+  const withData = CATS.filter(c => area[c.id].a);
+  const lo = withData.slice().sort((a, b) => area[a.id].p - area[b.id].p)[0];
+  const hi = withData.slice().sort((a, b) => area[b.id].p - area[a.id].p)[0];
+  const monthName = parseKey(ms).toLocaleDateString(undefined, {month: 'long', year: 'numeric'});
+  const cols = `style="grid-template-columns:repeat(${n},1fr)"`;
+
+  // habit grid
+  const gridGroups = orderedCats().map(c => {
+    const hs = hist.filter(h => h.cat === c.id).sort((a, b) => (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1));
+    if (!hs.length) return '';
+    return `<div class="ghd2"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}</div>` + hs.map(h => {
+      const r = rate([h], ms, to);
+      const tag = {achieved: 'achieved', missed: 'missed', removed: 'removed', retired: 'removed'}[h.status];
+      return `<div class="hname"><span>${esc(h.text)}${tag ? `<span class="tag">${tag}</span>` : ''}</span><span class="pc">${r.a ? Math.round(r.p * 100) + '%' : ''}</span></div>
+        <div class="grid" ${cols}>${days.map(k => {
+          const act = activeOn(h, k), on = act && (S.log[k] || []).includes(h.id);
+          return `<button class="cell ${on ? 'on' : act ? 'off' : 'na'}${k === today ? ' today' : ''}" style="--c:${c.color}" ${act ? `data-act="cell" data-h="${h.id}" data-d="${k}"` : 'disabled'} aria-label="${esc(h.text)} ${k}${on ? ' done' : ''}"></button>`;
+        }).join('')}</div>`;
+    }).join('');
+  }).join('');
+
+  // goals
+  const goalRows = orderedCats().flatMap(c => goalsOf(c.id).map(g => {
+    const r = goalRate(g);
+    return `<div class="gp"><div class="gpt"><span class="dot" style="background:${c.color}"></span><span>${esc(g.text)}</span></div>
+      <div class="meter"><i style="width:${Math.round(r.p * 100)}%;background:${c.color}"></i></div>
+      <div class="small muted">Habits done ${Math.round(r.p * 100)}% of the time since ${fmt(g.created)}</div>
+      ${deadlineText(g.deadline)}
+      <div style="display:flex;gap:16px"><button class="link" data-act="goalResult" data-goal="${g.id}" data-r="achieved">✓ Achieved</button><button class="link" style="color:var(--muted)" data-act="goalResult" data-goal="${g.id}" data-r="missed">Missed</button></div></div>`;
+  })).join('');
+  const done = S.archive.filter(g => g.result === 'achieved' || g.result === 'missed').sort((a, b) => b.ended.localeCompare(a.ended));
+  const nA = done.filter(g => g.result === 'achieved').length;
+
+  // notes
+  const notes = days.filter(k => S.notes[k]).reverse();
+
+  return `<div class="bar"><h1>Progress</h1><button class="icon" data-act="home" aria-label="Close">✕</button></div>
+  <div class="monthnav"><button data-act="prevMonth" aria-label="Previous month" ${UI.month <= minMonth ? 'disabled' : ''}>‹</button>
+    <b>${monthName}</b><button data-act="nextMonth" aria-label="Next month" ${isCur ? 'disabled' : ''}>›</button></div>
+
+  <div class="card"><h2>Your wheel this month</h2>
+    <p class="muted small" style="margin:0">How much of each area's habits you completed${isCur ? ' so far' : ''}.</p>
+    <div class="oct-wrap sm" style="margin:10px auto">${octagon({fill: Object.fromEntries(CATS.map(c => [c.id, area[c.id].p])), focus: S.focus, hub: ringHub(all.p, 'MONTH')})}</div>
+    ${orderedCats().map(c => `<div class="arow"><span class="dot" style="background:${c.color}"></span><span class="nm">${esc(c.name)}</span>
+      <div class="abar"><i style="width:${Math.round(area[c.id].p * 100)}%;background:${c.color}"></i></div>
+      <span class="pc">${area[c.id].a ? Math.round(area[c.id].p * 100) + '%' : '–'}</span></div>`).join('')}
+    ${lo && hi && lo !== hi ? `<div class="insight">Strongest side: <b>${esc(hi.name)}</b> (${Math.round(area[hi.id].p * 100)}%). Flattest side: <b>${esc(lo.name)}</b> (${Math.round(area[lo.id].p * 100)}%).</div>` : ''}
+  </div>
+
+  <div class="card"><h2>Habit calendar</h2>
+    <p class="muted small" style="margin:0">Tap a square to fill in a day you missed.</p>
+    <div class="grid" ${cols} style="margin-top:12px">${days.map((k, i) => `<div class="dnum">${[1, 8, 15, 22, 29].includes(i + 1) ? i + 1 : ''}</div>`).join('')}</div>
+    ${notes.length ? `<div class="grid" ${cols}>${days.map(k => `<div class="nd">${S.notes[k] ? '<i></i>' : ''}</div>`).join('')}</div>` : ''}
+    ${gridGroups || '<p class="empty">No habits in this month.</p>'}
+    <div class="legend"><span><i style="background:var(--g)"></i>Done</span><span><i style="background:#E3EEE6"></i>Not done</span><span><i style="box-shadow:inset 0 0 0 1px #DCE9E0"></i>Not started / future</span>${notes.length ? '<span><i style="width:6px;height:6px;border-radius:50%;background:var(--ink)"></i>Note</span>' : ''}</div>
+  </div>
+
+  <div class="card"><h2>Rating trends</h2>${trendCard()}</div>
+
+  <div class="card"><h2>Goal progress</h2>${goalRows || '<p class="muted">No active goals.</p>'}</div>
+
+  ${done.length ? `<div class="card"><h2>Finished goals</h2><p class="muted small">${nA} achieved · ${done.length - nA} missed</p>
+    ${done.map(g => { const r = goalRate(g); return `<div class="gp"><div class="gpt"><span class="dot" style="background:${CAT[g.cat].color}"></span><span style="flex:1">${esc(g.text)}</span>
+      <span class="res ${g.result === 'achieved' ? 'a' : 'm'}">${g.result === 'achieved' ? '✓ Achieved' : '✕ Missed'}</span></div>
+      <div class="small muted">${fmt(g.created)} – ${fmt(g.ended, {month: 'short', day: 'numeric', year: 'numeric'})} · habits done ${Math.round(r.p * 100)}% of days</div></div>`; }).join('')}</div>` : ''}
+
+  <div class="card"><h2>Notes</h2>${notes.length ? notes.map(k => `<button class="note" data-act="openDay" data-d="${k}"><b>${fmt(k, {weekday: 'short', month: 'short', day: 'numeric'})}</b><span>${esc(S.notes[k])}</span></button>`).join('')
+    : `<p class="muted small" style="margin:0">No notes in ${monthName}. You can add one at the bottom of the home screen.</p>`}</div>`;
+}
+
+function trendCard(){
+  const H = S.ratingHistory.slice().sort((a, b) => a.date.localeCompare(b.date));
+  if (!H.length) return '<p class="muted">No ratings yet.</p>';
+  const sel = UI.trend || S.focus[0] || CATS[0].id, c = CAT[sel];
+  const W = 320, Ht = 170, L = 22, R = 26, T = 10, B = 24;
+  const t0 = +parseKey(H[0].date), span = Math.max(1, +parseKey(H[H.length - 1].date) - t0);
+  const x = k => H.length < 2 ? (L + W - R) / 2 : L + (+parseKey(k) - t0) / span * (W - L - R);
+  const y = v => T + (10 - v) / 9 * (Ht - T - B);
+  const line = id => H.filter(h => h.ratings[id] != null).map(h => `${x(h.date).toFixed(1)},${y(h.ratings[id]).toFixed(1)}`).join(' ');
+  let g = [1, 5, 10].map(v => `<line x1="${L}" x2="${W - R + 8}" y1="${y(v)}" y2="${y(v)}" stroke="#E3EEE6" stroke-width="1"/>
+    <text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end" font-size="10" fill="#5D7466">${v}</text>`).join('');
+  const lbl = H.length <= 6 ? H : [H[0], H[H.length - 1]];
+  g += lbl.map(h => `<text x="${x(h.date)}" y="${Ht - 6}" text-anchor="middle" font-size="10" fill="#5D7466">${fmt(h.date)}</text>`).join('');
+  g += CATS.filter(o => o.id !== sel).map(o => `<polyline points="${line(o.id)}" fill="none" stroke="#C5D3CA" stroke-width="1.5" stroke-linejoin="round"/>`).join('');
+  g += `<polyline points="${line(sel)}" fill="none" stroke="${c.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const pts = H.filter(h => h.ratings[sel] != null);
+  g += pts.map(h => `<circle cx="${x(h.date)}" cy="${y(h.ratings[sel])}" r="4.5" fill="${c.color}" stroke="#fff" stroke-width="2"/>
+    <circle cx="${x(h.date)}" cy="${y(h.ratings[sel])}" r="14" fill="transparent" style="cursor:pointer" data-act="tip" data-tip="${fmt(h.date, {month: 'short', day: 'numeric', year: 'numeric'})}: ${esc(c.name)} ${h.ratings[sel]}/10"/>`).join('');
+  const last = pts[pts.length - 1];
+  if (last) g += `<text x="${x(last.date) + 9}" y="${y(last.ratings[sel]) + 4}" font-size="11" font-weight="700" fill="#0F2A1C">${last.ratings[sel]}</text>`;
+  const first = pts[0], ch = last && first ? last.ratings[sel] - first.ratings[sel] : 0;
+  return `<div class="chips">${CATS.map(o => `<button class="chip ${o.id === sel ? 'on' : ''}" data-act="trend" data-cat="${o.id}"><span class="dot" style="background:${o.color}"></span>${esc(o.name)}</button>`).join('')}</div>
+    <svg class="chart" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${esc(c.name)} rating over time">${g}</svg>
+    <div class="tipline">${UI.tip ? esc(UI.tip) : H.length < 2 ? '<span class="muted small" style="font-weight:400">Your trend line will appear after your next monthly check-in.</span>'
+      : `${esc(c.name)}: ${first.ratings[sel]} → ${last.ratings[sel]} <span class="${ch > 0 ? 'up' : ch < 0 ? 'down' : 'muted'}">(${ch > 0 ? '+' : ''}${ch})</span> since ${fmt(first.date)}`}</div>
+    <p class="muted small" style="margin:4px 0 0">Gray lines are your other areas. Tap a dot to see its value.</p>`;
+}
+
+function vSettings(){
+  const today = dkey();
+  const hist = [...S.ratingHistory].reverse().slice(0, 8);
+  return `<div class="bar"><h1>Settings</h1><button class="icon" data-act="home" aria-label="Close">✕</button></div>
+  <div class="card"><h2>Monthly check-in</h2>
+    <p class="muted small">Last rated ${S.lastRated ? fmt(S.lastRated, {month:'long', day:'numeric'}) : 'never'}${S.lastRated ? ` · next due ${fmt(addDays(S.lastRated, RERATE_DAYS), {month:'long', day:'numeric'})}` : ''}.</p>
+    <button class="btn sm" data-act="rerate">Re-rate my wheel now</button></div>
+  <div class="card"><h2>Goals & habits</h2>
+    ${orderedCats().map(c => `<button class="srow" data-act="editCat" data-cat="${c.id}"><span class="dot" style="background:${c.color}"></span>
+      <span class="nm">${esc(c.name)}${isFocus(c.id) ? '<span class="pill">Focus</span>' : ''}</span>
+      <span class="muted small">${goalsOf(c.id).length}/${need(c.id)} goal${need(c.id) > 1 ? 's' : ''}</span><span class="chev">›</span></button>`).join('')}</div>
+  <div class="card"><h2>Backup</h2>
+    <p class="muted small">Your data lives only on this phone. Save a backup now and then to Files, iCloud Drive, or email. ${S.lastBackup ? `Last backup: ${fmt(S.lastBackup, {month:'long', day:'numeric'})}.` : '<b>No backup yet.</b>'}</p>
+    <div class="btnrow"><button class="btn sm" data-act="export">Export backup</button><button class="btn ghost sm" data-act="import">Restore backup</button></div></div>
+  ${hist.length ? `<div class="card"><h2>Rating history</h2><table class="hist"><tr><th>Date</th>${CATS.map(c => `<th title="${esc(c.name)}"><span class="dot" style="background:${c.color};display:inline-block"></span></th>`).join('')}</tr>
+    ${hist.map(h => `<tr><td>${fmt(h.date, {month:'short', day:'numeric', year:'2-digit'})}</td>${CATS.map(c => `<td>${h.ratings[c.id] ?? ''}</td>`).join('')}</tr>`).join('')}</table>
+    <p class="muted small" style="margin:8px 0 0">${CATS.map(c => `<span class="dot" style="background:${c.color};display:inline-block;vertical-align:-1px"></span> ${esc(c.name)}`).join(' &nbsp; ')}</p></div>` : ''}
+  <div class="card"><h2>Why an octagon?</h2><p class="muted small" style="margin:0">A wheel with one flat side can't roll. Success works the same way: it comes from building every area, not maxing out one. Your 3 lowest areas get the most attention until the wheel evens out.</p></div>
+  <button class="btn danger" data-act="reset" style="margin:8px 0 30px">Erase all data</button>`;
+}
+
+/* ---------- Render ---------- */
+function render(){
+  const v = {welcome: vWelcome, rate: vRate, results: vResults, editor: vEditor, home: vHome, settings: vSettings, progress: vProgress}[UI.view];
+  $app.innerHTML = v();
+  if (UI.view === 'rate') bindTracks();
+}
+function go(view){ UI.view = view; UI.sheet = null; render(); window.scrollTo(0, 0); }
+
+/* ---------- Flow ---------- */
+function startRating(mode){
+  UI.mode = mode;
+  UI.prev = mode === 'rerate' ? {...S.ratings} : null;
+  UI.draft = Object.fromEntries(CATS.map(c => [c.id, S.ratings[c.id] ?? 5]));
+  go('rate');
+}
+function beginGoals(all){
+  const r = UI.draft, f = computeFocus(r), today = dkey();
+  S.ratings = {...r}; S.focus = f; S.lastRated = today;
+  S.ratingHistory = S.ratingHistory.filter(h => h.date !== today).concat({date: today, ratings: {...r}});
+  save();
+  UI.drafts = {};
+  const order = orderedCats().map(c => c.id);
+  UI.queue = (UI.mode === 'setup' || all) ? order : order.filter(c => goalsOf(c).length !== need(c));
+  if (!UI.queue.length){ go('home'); toast('Wheel updated. Your focus areas and goals carry over.'); return; }
+  UI.qi = 0; openEditor(UI.queue[0]); go('editor');
+}
+function finishFlow(){
+  if (!S.setupDone) S.start = dkey();
+  S.setupDone = true; save();
+  UI.mode = 'edit'; UI.date = dkey();
+  go('home'); toast('You\'re all set. Start checking off habits!');
+}
+
+/* ---------- Backup ---------- */
+async function exportData(){
+  const name = `balance-backup-${dkey()}.json`;
+  const file = new File([JSON.stringify(S)], name, {type: 'application/json'});
+  try {
+    if (navigator.canShare && navigator.canShare({files: [file]})){
+      await navigator.share({files: [file], title: 'Balance backup'});
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    S.lastBackup = dkey(); save(); render(); toast('Backup saved');
+  } catch(e){ if (e.name !== 'AbortError') toast('Could not export: ' + e.message); }
+}
+document.getElementById('importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    if (!obj || !obj.v || !Array.isArray(obj.goals) || typeof obj.ratings !== 'object') throw new Error('not a Balance backup');
+    if (S.setupDone && !confirm('Replace everything on this phone with this backup?')) return;
+    S = Object.assign(fresh(), obj); migrate(); save();
+    UI.mode = 'edit'; UI.date = dkey(); go(S.setupDone ? 'home' : 'welcome'); toast('Backup restored');
+  } catch(err){ toast('That file isn\'t a valid Balance backup'); }
+});
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  // clicks inside the sheet shouldn't close it unless on a real action
+  if (el.dataset.act === 'closeSheet' && el.classList.contains('overlay') && e.target.closest('[data-stop]')) return;
+  const a = el.dataset.act, g = +el.dataset.g, h = +el.dataset.h;
+  switch (a){
+    case 'start': startRating('setup'); break;
+    case 'rated': go('results'); break;
+    case 'backToRate': go('rate'); break;
+    case 'cancelRerate': UI.mode = 'edit'; go('home'); break;
+    case 'toGoals': beginGoals(false); break;
+    case 'reviewAll': beginGoals(true); break;
+    case 'rmGoal': UI.edit.goals.splice(g, 1); render(); break;
+    case 'addHabit': UI.edit.goals[g].habits.push({id: uid(), text: ''}); render();
+      setTimeout(() => { const ins = document.querySelectorAll(`input[data-g="${g}"][data-f="habit"]`); ins[ins.length - 1]?.focus(); }); break;
+    case 'rmHabit': UI.edit.goals[g].habits.splice(h, 1); render(); break;
+    case 'edSave': {
+      UI.err = validateEditor(); if (UI.err){ render(); document.querySelector('.err:last-of-type')?.scrollIntoView({block:'center', behavior:'smooth'}); break; }
+      commitEditor();
+      if (UI.mode === 'edit'){ go(UI.backTo || 'settings'); toast('Goals saved'); break; }
+      if (UI.qi < UI.queue.length - 1){ UI.qi++; openEditor(UI.queue[UI.qi]); go('editor'); } else finishFlow();
+      break; }
+    case 'edBack':
+      if (UI.mode === 'edit'){ go(UI.backTo || 'settings'); break; }
+      UI.drafts[UI.edit.cat] = UI.edit.goals;
+      if (UI.qi > 0){ UI.qi--; openEditor(UI.queue[UI.qi]); go('editor'); } else go('results');
+      break;
+    case 'toggle': {
+      toggleLog(UI.date, el.dataset.h); const y = document.querySelector('.sheet')?.scrollTop; render();
+      if (y != null && document.querySelector('.sheet')) document.querySelector('.sheet').scrollTop = y;
+      break; }
+    case 'sheet': UI.sheet = el.dataset.cat; UI.anim = true; render(); break;
+    case 'closeSheet': UI.sheet = null; render(); break;
+    case 'prevDay': UI.date = addDays(UI.date, -1); render(); break;
+    case 'nextDay': if (UI.date < dkey()){ UI.date = addDays(UI.date, 1); render(); } break;
+    case 'settings': go('settings'); break;
+    case 'progress': UI.month = dkey().slice(0, 7); UI.tip = ''; go('progress'); break;
+    case 'prevMonth': UI.month = monthAdd(UI.month, -1); render(); break;
+    case 'nextMonth': if (UI.month < dkey().slice(0, 7)){ UI.month = monthAdd(UI.month, 1); render(); } break;
+    case 'cell': toggleLog(el.dataset.d, el.dataset.h); render(); break;
+    case 'openDay': UI.date = el.dataset.d; go('home'); break;
+    case 'trend': UI.trend = el.dataset.cat; UI.tip = ''; render(); break;
+    case 'tip': UI.tip = el.dataset.tip; render(); break;
+    case 'goalResult': {
+      const g0 = S.goals.find(x => x.id === el.dataset.goal); if (!g0) break;
+      const ok = el.dataset.r === 'achieved'
+        ? confirm(`Mark this goal as achieved?\n\n"${g0.text}"\n\nIt moves to Finished goals, and you'll set a new ${CAT[g0.cat].name} goal.`)
+        : confirm(`Mark this goal as missed?\n\n"${g0.text}"\n\nIt moves to Finished goals, and you'll set a new ${CAT[g0.cat].name} goal.`);
+      if (!ok) break;
+      archiveGoal(g0, el.dataset.r); save();
+      UI.mode = 'edit'; UI.backTo = UI.view; UI.drafts = {}; openEditor(g0.cat); go('editor');
+      toast(el.dataset.r === 'achieved' ? '🎉 Goal achieved! Set your next one.' : 'Logged. Set a fresh goal.');
+      break; }
+    case 'home': UI.mode = 'edit'; go('home'); break;
+    case 'rerate': startRating('rerate'); break;
+    case 'editCat': UI.mode = 'edit'; UI.backTo = UI.view === 'home' ? 'home' : 'settings'; UI.drafts = {}; openEditor(el.dataset.cat); go('editor'); break;
+    case 'export': exportData(); break;
+    case 'import': document.getElementById('importFile').click(); break;
+    case 'reset':
+      if (confirm('Erase all goals, habits, and history on this phone? This can\'t be undone. Consider exporting a backup first.')){
+        localStorage.removeItem(KEY); S = fresh(); migrate(); UI.mode = 'setup'; go('welcome');
+      } break;
+  }
+});
+const onField = e => {
+  const t = e.target; if (!t.dataset || !t.dataset.f || !UI.edit) return;
+  const g = UI.edit.goals[+t.dataset.g]; if (!g) return;
+  if (t.dataset.f === 'text') g.text = t.value;
+  else if (t.dataset.f === 'deadline') g.deadline = t.value;
+  else if (t.dataset.f === 'habit') g.habits[+t.dataset.h].text = t.value;
+};
+document.addEventListener('input', onField);
+let noteT;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'dayNote') return;
+  const v = e.target.value.trim(), d = UI.date;
+  if (v) S.notes[d] = e.target.value; else delete S.notes[d];
+  clearTimeout(noteT); noteT = setTimeout(save, 400);
+});
+window.addEventListener('pagehide', save);
+document.addEventListener('change', onField);
+
+// Roll "Today" forward if the app stays open past midnight
+let lastToday = dkey();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const t = dkey();
+  if (t !== lastToday){ if (UI.date === lastToday) UI.date = t; lastToday = t; if (UI.view === 'home') render(); }
+});
+
+if (S.setupDone) UI.mode = 'edit';
+render();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
